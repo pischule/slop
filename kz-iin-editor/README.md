@@ -18,16 +18,22 @@
 ![Скриншот](docs/screenshot.png)
 
 ```bash
-npm install     # один раз: pdf-lib, pdfjs-dist, @pdf-lib/fontkit
-npm run serve   # http://127.0.0.1:8000
+npm install
+npm run dev       # http://localhost:5173
 ```
 
-Сборка не нужна: `src/vendor` и `src/fonts` уже содержат всё необходимое
-(pdf-lib, pdf.js, fontkit, шрифты), поэтому приложение работает и офлайн.
-`npm run serve` поднимает крошечный сервер на Node (`tools/serve.mjs`) без
-зависимостей и отдаёт `src/`; подойдёт и любой другой статический сервер,
-например `npx serve src`. Открывать `src/index.html` через `file://` нельзя —
-браузер заблокирует ES-модули и воркер pdf.js.
+Проект собран на шаблоне **Vite + vanilla TypeScript**. В режиме разработки
+Vite поднимает dev-сервер с горячей заменой модулей, а `npm run build` собирает
+статику в `dist/`:
+
+```bash
+npm run build     # tsc + vite build → dist/
+npm run preview   # локальный просмотр собранной версии
+```
+
+Отдельный статический сервер больше не нужен: `npm run dev` и `npm run preview`
+делают это сами. Открывать `index.html` через `file://` нельзя — браузер
+заблокирует ES-модули и воркер pdf.js.
 
 В интерфейсе одно поле — **Отчество**. Введённое значение (всегда заглавными)
 подставляется во все найденные `null` документа: в свидетельстве это строки
@@ -35,15 +41,17 @@ npm run serve   # http://127.0.0.1:8000
 
 ## Как это работает
 
-1. **Чтение.** [pdf.js](https://mozilla.github.io/pdf.js/) отдаёт текстовый слой:
-   строку, её матрицу (позиция, кегль, угол), имя шрифта и ширину.
+1. **Чтение.** [pdf.js](https://mozilla.github.io/pdf.js/) из npm-пакета
+   `pdfjs-dist` отдаёт текстовый слой: строку, её матрицу (позиция, кегль,
+   угол), имя шрифта и ширину. Воркер подключается через `?url`-импорт Vite.
 2. **Правка.** [pdf-lib](https://pdf-lib.js.org/) рисует поверх старого значения
    прямоугольник цвета фона и новый текст: та же базовая линия, тот же кегль,
    тот же угол (страница может быть повёрнута на 90°/180°/270° — координаты
    pdf.js и pdf-lib совпадают, так что поворот не мешает).
 3. **Шрифт.** Подбирается по исходному имени: Times → **Tinos**, Arial/Helvetica →
    **Arimo** — метрически совместимые свободные аналоги. Обычное, курсивное,
-   полужирное и полужирное курсивное начертания входят в комплект.
+   полужирное и полужирное курсивное начертания входят в комплект и
+   импортируются как ассеты Vite.
 
 ## Ограничения
 
@@ -59,33 +67,47 @@ npm run serve   # http://127.0.0.1:8000
 ## Разработка
 
 ```bash
-npm install      # devDependencies: pdf-lib, pdfjs-dist, @pdf-lib/fontkit
-npm run vendor   # пересобрать src/vendor из node_modules
-npm run sample   # пересобрать samples/iin-sample.pdf
-npm run serve    # локальный сервер на http://127.0.0.1:8000
-npm run check    # headless-проверка на образце и на синтетическом PDF
+npm install
+npm run dev        # dev-сервер Vite
+npm run build      # проверка типов + production-сборка в dist/
+npm run preview    # просмотр собранной версии
+npm run typecheck  # только tsc
+npm run check      # headless-проверка на образце и на синтетическом PDF
+npm run sample     # пересобрать samples/iin-sample.pdf
 ```
+
+Скрипты `check` и `sample` написаны на TypeScript и запускаются Node напрямую
+(нативное удаление типов), поэтому нужен Node.js **22.18+**. Это же требование
+указано в `engines` в `package.json`.
 
 ## Структура
 
 ```
 .
+├── index.html            точка входа Vite (разметка)
 ├── src/
-│   ├── index.html       разметка
-│   ├── app.js           UI: drag & drop, поле отчества, предпросмотр, скачивание
-│   ├── core.js          общая логика: геометрия, поиск null, сборка PDF
-│   ├── styles.css       оформление (светлая и тёмная темы)
-│   ├── fonts/           сабсеты Tinos/Arimo + OFL.txt
-│   └── vendor/          pdf-lib, fontkit, pdf.js (+ standard_fonts, cmaps)
+│   ├── main.ts           UI: drag & drop, поле отчества, предпросмотр, скачивание
+│   ├── core.ts           общая логика: геометрия, поиск null, сборка PDF
+│   ├── style.css         оформление (светлая и тёмная темы)
+│   └── fonts/            сабсеты Tinos/Arimo + OFL.txt
+├── scripts/
+│   ├── check.ts          headless-проверка core.ts
+│   └── make-sample.ts    генератор демонстрационного PDF
 ├── samples/
-│   └── iin-sample.pdf   образец свидетельства с вымышленными данными
-├── tools/               serve.mjs, vendor.mjs, check.mjs, make-sample.mjs
-├── docs/                скриншот
+│   └── iin-sample.pdf    образец свидетельства с вымышленными данными
+├── docs/                 скриншот
+├── vite.config.ts        конфигурация Vite
+├── tsconfig.json
 └── package.json
 ```
 
-`core.js` не импортирует ничего: и браузер, и Node-проверка передают в него
-pdf.js, pdf-lib и fontkit снаружи — поэтому тест гоняет ровно тот код, который
+`vite.config.ts` копирует `cmaps` и `standard_fonts` из `pdfjs-dist` в
+`dist/pdfjs/` при сборке (и отдаёт их в dev-режиме) — pdf.js загружает эти
+данные по URL для встроенных и CJK-шрифтов. Поэтому в репозитории больше нет
+папки `src/vendor/`: всё берётся из `node_modules` и собирается Vite.
+
+`core.ts` не знает, откуда берутся байты шрифта: и браузер, и Node-проверка
+передают загрузчик снаружи — поэтому тест гоняет ровно тот код, который
 выполняется в браузере.
 
 ## Приватность

@@ -1,18 +1,29 @@
 {
   "name": "iin-patronymic-editor",
-  "version": "1.0.0",
   "private": true,
+  "version": "1.0.0",
   "type": "module",
   "description": "Client-side editor for the patronymic field of a Kazakh IIN certificate PDF.",
-  "scripts": {
-    "vendor": "node tools/vendor.mjs",
-    "serve": "node tools/serve.mjs",
-    "check": "node tools/check.mjs",
-    "sample": "node tools/make-sample.mjs"
+  "engines": {
+    "node": ">=22.18.0"
   },
-  "devDependencies": {
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc",
+    "check": "node scripts/check.ts",
+    "sample": "node scripts/make-sample.ts"
+  },
+  "dependencies": {
     "@pdf-lib/fontkit": "1.1.1",
     "pdf-lib": "1.17.1",
     "pdfjs-dist": "4.8.69"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.1",
+    "vite-plugin-static-copy": "^4.1.1"
   }
 }

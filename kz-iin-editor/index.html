@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Редактор отчества в свидетельстве ИИН 🇰🇿</title>
+    <meta
+      name="description"
+      content="Перетащите PDF свидетельства ИИН, введите отчество — утилита подставит его вместо null. Всё работает в браузере, файл никуда не отправляется."
+    />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M9 8h9l5 5v11a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2Z' fill='white'/%3E%3Cpath d='M18 8v5h5' fill='none' stroke='%232563eb' stroke-width='1.6'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="hero">
+        <div class="hero__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+            <path d="M14 3v5h5" />
+            <path d="M9 14h6M9 17h4" />
+          </svg>
+        </div>
+        <div>
+          <h1>Редактор отчества в свидетельстве ИИН 🇰🇿</h1>
+          <p class="hero__sub">
+            Перетащите PDF свидетельства, введите отчество — оно встанет на место <code>null</code>.
+            Файл обрабатывается прямо в браузере и никуда не отправляется.
+          </p>
+        </div>
+      </header>
+
+      <section class="card drop" id="drop" role="button" tabindex="0" aria-label="Выбрать PDF-файл">
+        <input type="file" id="file" accept="application/pdf,.pdf" hidden />
+        <svg class="drop__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5" />
+          <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
+        </svg>
+        <p class="drop__title" id="dropTitle">Перетащите PDF сюда</p>
+        <p class="drop__hint">или нажмите, чтобы выбрать файл</p>
+      </section>
+
+      <aside class="notice" role="note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 8h.01M11 12h1v4h1" />
+        </svg>
+        <div>
+          <p><strong>Это не замена ЦОН.</strong> Утилита не меняет данные в реестре — она только правит само свидетельство.</p>
+          <ol class="notice__steps">
+            <li>Сходите в ЦОН и оставьте заявку на изменение отчества.</li>
+            <li>Если после этого лень ещё раз идти в ЦОН за новым свидетельством — отредактируйте старое свидетельство здесь.</li>
+          </ol>
+        </div>
+      </aside>
+
+      <p class="error" id="error" role="alert" hidden></p>
+
+      <section class="workspace" id="workspace" hidden>
+        <div class="card preview">
+          <div class="preview__head">
+            <span class="preview__name" id="fileName"></span>
+            <span class="badge" id="pageInfo"></span>
+            <button class="link" id="reset" type="button">Другой файл</button>
+          </div>
+          <div class="preview__stage">
+            <canvas id="canvas"></canvas>
+            <div class="highlights" id="highlights" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <div class="card form">
+          <label class="label" for="fill">Отчество</label>
+          <input
+            id="fill"
+            type="text"
+            placeholder="ИВАНОВИЧ"
+            spellcheck="false"
+            autocomplete="off"
+            autocapitalize="characters"
+          />
+          <p class="found" id="found"></p>
+          <button class="primary" id="apply" type="button" disabled>Создать PDF</button>
+          <p class="status" id="status" role="status"></p>
+          <p class="hint">
+            Все значения <code>null</code> в документе скрываются под подложкой и заменяются введённым
+            текстом — тем же шрифтом, кеглем и на том же месте.
+          </p>
+        </div>
+      </section>
+
+      <section class="card result" id="result" hidden>
+        <div class="result__text">
+          <h2>Готово</h2>
+          <p class="hint" id="resultNote"></p>
+          <a class="primary" id="download" download>Скачать PDF</a>
+        </div>
+        <div class="preview__stage preview__stage--small">
+          <canvas id="resultCanvas"></canvas>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>pdf.js · pdf-lib · шрифты Tinos / Arimo (SIL OFL)</span>
+      </footer>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
