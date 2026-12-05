@@ -74,11 +74,42 @@ npm run preview    # просмотр собранной версии
 npm run typecheck  # только tsc
 npm run check      # headless-проверка на образце и на синтетическом PDF
 npm run sample     # пересобрать samples/iin-sample.pdf
+npm run screenshot # пересобрать docs/screenshot.png
+npm run test:e2e   # Playwright e2e-тесты
 ```
 
 Скрипты `check` и `sample` написаны на TypeScript и запускаются Node напрямую
 (нативное удаление типов), поэтому нужен Node.js **22.18+**. Это же требование
 указано в `engines` в `package.json`.
+
+### E2E-тесты
+
+```bash
+npx playwright install chromium   # один раз: скачать браузер
+npm run test:e2e                  # запустить тесты
+npm run test:e2e:ui               # интерактивный режим
+```
+
+`playwright.config.ts` сам поднимает `npm run dev` на порту 5173 (или
+переиспользует уже запущенный сервер). Тест в `e2e/editor.spec.ts` загружает
+`samples/iin-sample.pdf`, проверяет, что найдены два `null`, вводит отчество,
+скачивает готовый PDF и разбирает его pdf.js — в документе должно оказаться две
+замены.
+
+### Скриншот
+
+```bash
+npm run screenshot
+```
+
+Скрипт поднимает Vite на порту 5175, открывает приложение в headless Chromium,
+загружает `samples/iin-sample.pdf`, вводит «ИВАНОВИЧ» и сохраняет
+`docs/screenshot.png` (viewport 1440×1000 при `deviceScaleFactor: 2`). Нужен тот
+же браузер Playwright, что и для e2e. Путь и порт можно переопределить:
+
+```bash
+npm run screenshot -- --out docs/screenshot.png --port 5175
+```
 
 ## Структура
 
@@ -90,12 +121,16 @@ npm run sample     # пересобрать samples/iin-sample.pdf
 │   ├── core.ts           общая логика: геометрия, поиск null, сборка PDF
 │   ├── style.css         оформление (светлая и тёмная темы)
 │   └── fonts/            сабсеты Tinos/Arimo + OFL.txt
+├── e2e/
+│   └── editor.spec.ts    Playwright e2e-сценарий
 ├── scripts/
 │   ├── check.ts          headless-проверка core.ts
-│   └── make-sample.ts    генератор демонстрационного PDF
+│   ├── make-sample.ts    генератор демонстрационного PDF
+│   └── screenshot.ts     генератор docs/screenshot.png
 ├── samples/
 │   └── iin-sample.pdf    образец свидетельства с вымышленными данными
 ├── docs/                 скриншот
+├── playwright.config.ts  конфигурация Playwright
 ├── vite.config.ts        конфигурация Vite
 ├── tsconfig.json
 └── package.json
