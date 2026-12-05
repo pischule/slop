@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+seats.json
+.rw_monitor_state.json
+.rw_monitor_state.json.tmp
+.DS_Store
